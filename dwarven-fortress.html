@@ -21,9 +21,10 @@
   #room small { display:block; margin-top:6px; color:var(--dim); font-size:14px; }
   #who { position:fixed; left:50%; bottom:17%; transform:translateX(-50%); max-width:min(420px,calc(100vw - 48px)); text-align:center; opacity:0; transition:opacity .25s; pointer-events:none; text-shadow:0 1px 6px #000,0 0 2px #000; }
   #who.on { opacity:1; } #who b { display:block; font-size:22px; font-weight:400; color:var(--gold); } #who span { font-size:15px; }
-  #mini { position:fixed; right:20px; top:20px; width:190px; pointer-events:none; }
-  #mini canvas { display:block; width:190px; height:190px; border:1px solid var(--line); background:var(--panel); }
-  #mini div { margin-top:6px; text-align:center; font-size:14px; color:var(--ink); text-shadow:0 1px 4px #000; }
+  #mini { position:fixed; right:16px; top:8px; width:300px; pointer-events:none; }
+  #mini canvas { display:block; width:300px; height:276px; filter:drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+  #mini div { margin:-6px 0 0 24px; text-align:center; text-shadow:0 1px 4px #000,0 0 2px #000; }
+  #mini b { display:block; font-weight:400; font-size:17px; line-height:1.25; color:var(--gold); } #mini span { font-size:14px; color:var(--ink); }
   .sheet { position:fixed; inset:0; display:none; overflow:auto; background:rgba(2,8,6,.72); padding:32px 20px; }
   .sheet.on { display:grid; place-items:center; }
   .card { width:min(520px,100%); background:var(--panel); border:1px solid var(--line); padding:28px 32px; }
@@ -33,20 +34,30 @@
   .keys dt { color:var(--gold); } .keys dd { margin:0; }
   button { font:inherit; color:#0b1411; background:var(--gold); border:0; padding:10px 22px; cursor:pointer; }
   button:hover { background:#ecc981; }
-  button:focus-visible, #plans a:focus-visible { outline:2px solid #fff; outline-offset:2px; }
-  .wide { width:min(1080px,100%); }
-  .maphead { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:14px; }
-  .maphead h1 { font-size:26px; margin:0; }
-  #plans { columns:3 260px; column-gap:24px; }
-  #plans section { break-inside:avoid; padding-bottom:14px; }
-  #plans section.under { column-span:all; padding-top:10px; } #plans section.under svg { max-height:80vh; }
-  #plans h2 { margin:0 0 4px; font-size:17px; font-weight:400; color:var(--dim); }
-  #plans svg { width:100%; height:auto; display:block; background:rgba(0,0,0,.25); }
-  #plans rect.r { fill:#143d30; stroke:#5f9a80; stroke-width:.5; }
-  #plans a:hover rect.r, #plans a:focus rect.r { fill:#1f6b52; }
-  #plans rect.c { fill:#0f2a21; }
-  #plans a.here rect.r { fill:#6b5220; stroke:var(--gold); }
-  #plans text { fill:var(--ink); font-size:5.2px; text-anchor:middle; pointer-events:none; }
+  button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  .maphead { display:flex; justify-content:space-between; align-items:center; gap:16px; grid-column:1/-1; }
+  .maphead h1 { font-size:26px; margin:0; } .maphead p { margin:3px auto 0 0; color:var(--dim); }
+  #map { padding:20px; }
+  .plans { width:min(1500px,100%); height:calc(100vh - 40px); min-height:420px; padding:18px 22px 22px; display:grid; grid-template:auto minmax(0,1fr) / 190px minmax(0,1fr); gap:14px 20px; }
+  #ladder { position:relative; display:flex; flex-direction:column; align-items:stretch; overflow:auto; padding:2px; scrollbar-width:thin; scrollbar-color:var(--gold) transparent; }
+  #ladder button { position:relative; padding:9px 8px 9px 34px; text-align:left; color:var(--ink); background:none; }
+  #ladder button::before { content:""; position:absolute; left:13px; top:0; bottom:0; width:1px; background:var(--line); }
+  #ladder button::after { content:""; position:absolute; left:7px; top:50%; width:13px; height:1px; background:var(--gold); }
+  #ladder button:hover { background:rgba(217,178,101,.14); }
+  #ladder button[aria-pressed=true] { color:#23150b; background:#d9c492; }
+  #ladder button[aria-pressed=true]::after, #ladder button[aria-pressed=true]::before { background:#23150b; }
+  #ladder button.here::after { top:calc(50% - 5px); left:9px; width:10px; height:10px; background:#d8392c; transform:rotate(45deg); }
+  #ladder i { margin:16px 0 4px 8px; font-style:normal; font-size:14px; color:var(--dim); }
+  #stage { position:relative; overflow:hidden; background:#8f7b55; box-shadow:0 0 0 1px #23150b,0 0 0 4px #b89f6d,0 0 0 5px #23150b; margin:5px; }
+  #stage canvas { position:absolute; inset:0; width:100%; height:100%; } #pins { position:absolute; inset:0; }
+  #pins a { position:absolute; color:#23150b; text-decoration:none; }
+  #pins span { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; text-align:center; font-size:15px; line-height:17px; padding:0 3px; background:rgba(214,193,144,.86); box-shadow:0 0 3px 2px rgba(214,193,144,.86); }
+  #pins a:hover, #pins a:focus-visible { background:rgba(163,23,15,.16); outline:2px solid #a3170f; outline-offset:0; z-index:2; }
+  #pins a:hover span, #pins a:focus-visible span, #pins a.here span { color:#8d120b; } #pins a.here span { font-weight:700; }
+  #pins button { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; padding:0 5px; font-size:14px; line-height:20px; color:#5a1a10; background:rgba(214,193,144,.9); border:0; }
+  #pins button:hover { color:#f0dfb4; background:#8d120b; z-index:3; }
+  #you { position:absolute; width:26px; height:26px; pointer-events:none; z-index:3; fill:#a3170f; stroke:#f0dfb4; stroke-width:1.5; overflow:visible; }
+  @media (max-width:760px) { .plans { grid-template:auto auto minmax(0,1fr) / minmax(0,1fr); } #ladder { flex-direction:row; } #ladder button { white-space:nowrap; } #ladder i { display:none; } }
   #fail { display:none; }
 </style>
 </head>
@@ -54,7 +65,7 @@
 <canvas id="view"></canvas>
 <div id="shade"></div>
 <div id="room" aria-live="polite"><h2></h2><p></p><small></small></div>
-<div id="mini"><canvas width="380" height="380"></canvas><div></div></div>
+<div id="mini"><canvas></canvas><div><b></b><span></span></div></div>
 <div id="who" aria-live="polite"><b></b><span></span></div>
 <div id="fade"></div>
 
@@ -65,16 +76,17 @@
     <dt>W A S D</dt><dd>Walk (arrow keys also work)</dd>
     <dt>Mouse</dt><dd>Look around</dd>
     <dt>Shift</dt><dd>Run</dd>
-    <dt>M</dt><dd>Floor plans; click a room to go there</dd>
+    <dt>M</dt><dd>Floor plans; choose a level, click a room to go there</dd>
     <dt>Esc</dt><dd>Release the mouse</dd>
   </dl>
   <button id="go" disabled>Carving the halls…</button>
   <p id="fail"></p>
 </div></div>
 
-<div class="sheet" id="map"><div class="card wide">
-  <div class="maphead"><h1>Floor plans</h1><button id="closemap">Back to walking</button></div>
-  <div id="plans"></div>
+<div class="sheet" id="map"><div class="card plans">
+  <div class="maphead"><h1>Floor plans</h1><p>North is up. Click a room to go there.</p><button id="closemap">Back to walking</button></div>
+  <nav id="ladder" aria-label="Levels"></nav>
+  <div id="stage"><canvas></canvas><div id="pins"></div></div>
 </div></div>
 
 <script type="importmap">
@@ -118,7 +130,7 @@ function noise(x, y, z) {
 }
 
 /* ---------- materials: colour, metal, roughness, surface pattern, glow ---------- */
-const mt = (c, metal = 0, rough = .6, det = 0, glow = 0) => ({ c, p: [metal, rough, det, glow] });
+const mt = (c, metal = 0, rough = .6, det = 0, glow = 0) => ({ c, p: [metal, rough, det, glow], wet: det === 7 || det === 28 || det === 25 ? 'wet' : det === 26 || det === 13 ? 'hot' : null });
 const M = {
   green: mt([.036, .092, .071], 0, .42, 1), light: mt([.064, .148, .113], 0, .40, 1), dark: mt([.019, .043, .036], 0, .45, 1),
   floor: mt([.024, .066, .052], 0, .22, 2), goldfloor: mt([.80, .47, .13], 1, .20, 12),
@@ -143,7 +155,7 @@ const rooms = [], byId = {}, solids = [], ramps = [], fields = [], flames = [], 
 let cur, live = null, lp = {}, T = new THREE.Matrix4();
 const LV = { upper: 'Upper halls', gate: 'Gate level', forge: 'Forge level', deep: 'The deeps', under: 'Below the mines', vale: 'Dale and Ravenhill', wood: 'Behind the mountain', peak: 'High mountain', sky: 'The summit' };
 function R(id, lvl, x0, x1, z0, z1, y, top, o = {}) {
-  const r = { id, lvl, x0, x1, z0, z1, y, top, lights: [], pos: [], nor: [], col: [], par: [], doors: [], links: new Set(),
+  const r = { id, lvl, x0, x1, z0, z1, y, top, lights: [], pos: [], nor: [], col: [], par: [], wet: [], hot: [], doors: [], links: new Set(),
     up: [.030, .080, .062], dn: [.008, .020, .016], fog: [.010, .042, .034], fd: .010, exp: 1.25, ...o };
   rooms.push(r); byId[id] = r; cur = r; return r;
 }
@@ -155,6 +167,7 @@ const v1 = V(), v2 = V(), v3 = V(), vn = V(), nm = new THREE.Matrix3(), tm = new
 function put(p, n, m, c = 1) {
   const t = live || cur; t.pos.push(p.x, p.y, p.z); t.nor.push(n.x, n.y, n.z);
   t.col.push(m.c[0] * c, m.c[1] * c, m.c[2] * c); t.par.push(...m.p);
+  if (m.wet && !live && n.y > .6) cur[m.wet].push(p.x, p.y, p.z); // level water and lava, for the maps
   if (t.piv) { t.piv.push(...lp.piv); t.mot.push(...lp.mot); t.arm.push(...lp.arm); t.ax.push(lp.ax); }
 }
 function tri(a, b, c, m) {
@@ -4819,25 +4832,172 @@ function greet(dt) {
   if (best === whoNow) return; whoNow = best; if (best) { who.children[0].textContent = best.name; who.children[1].textContent = best.note || ''; } who.classList.toggle('on', !!best);
 }
 
-/* ---- floor plans ---- */
-const mini = $('#mini canvas').getContext('2d'), miniName = $('#mini div');
-function drawMini() {
-  const r = me.room; if (!r) return; const S = 380, k = r.lvl === 'vale' || r.id === 'woods' ? 1.55 : r.part === 'woods' ? 2.4 : 3.6, c = mini; c.clearRect(0, 0, S, S); c.save(); c.translate(S / 2 - me.x * k, S / 2 - me.z * k);
-  for (const pass of [1, 0]) for (const q of rooms) { if ((q.lvl !== r.lvl && !(r.lvl === 'vale' && q.id === 'gate')) || !!q.passage !== !!pass) continue; c.fillStyle = q === r ? '#6b5220' : pass ? '#12352a' : '#17503d'; c.fillRect(q.x0 * k - 3, q.z0 * k - 3, (q.x1 - q.x0) * k + 6, (q.z1 - q.z0) * k + 6); if (!pass) { c.strokeStyle = '#6fa88d'; c.lineWidth = 2; c.strokeRect(q.x0 * k, q.z0 * k, (q.x1 - q.x0) * k, (q.z1 - q.z0) * k); } }
-  if (r.lvl === 'wood') { c.lineJoin = 'round'; const W = WOODS; for (const [P, w, col] of [[W.UP, 6, '#5f9fa8'], [W.DOWN, 8, '#5f9fa8'], [W.HILL, 4, '#b59a5c'], ...W.PATHS.map(p => [p, 4, '#b59a5c'])]) { c.strokeStyle = col; c.lineWidth = w * k / 1.55; c.beginPath(); P.forEach(p => c.lineTo(p[0] * k, p[1] * k)); c.stroke(); } c.fillStyle = '#5f9fa8'; c.beginPath(); c.ellipse(W.LAKE.x * k, W.LAKE.z * k, W.LAKE.rx * k, W.LAKE.rz * k, 0, 0, 7); c.fill(); }
-  if (r.lvl === 'vale') { c.lineJoin = 'round'; for (const [P, w, col] of [[STREAM_A, 9, '#5f9fa8'], [STREAM_B, 11, '#5f9fa8'], [ROAD, 4, '#b59a5c'], [ROAD_E, 4, '#b59a5c'], [CLIMB, 4, '#b59a5c']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); P.forEach(p => c.lineTo(p[0] * k, p[1] * k)); c.stroke(); } }
-  c.restore(); c.save(); c.translate(S / 2, S / 2); c.rotate(-me.yaw); c.fillStyle = '#ffe2a0'; c.beginPath(); c.moveTo(0, -15); c.lineTo(10, 11); c.lineTo(0, 5); c.lineTo(-10, 11); c.fill(); c.restore(); miniName.textContent = LV[r.lvl];
+/* ---- maps: the round map and the floor plans are both drawn from the walls, floors and stairs the visitor walks on ---- */
+const INK = '#23150b', ROCK = '#8f7b55', FLOOR = '#d9c492', BELOW = '#a8946a', MASS = '#7b6442', LOW = '#ab9160', WET = '#5d8890', HOT = '#b4542b', RED = '#a3170f';
+const LABEL = { gate: ['Front Gate'], rampart: ['Ramparts'], hall: ['Entrance', 'Hall'], guard: ['Guard', 'room'], kings: ['Gallery', 'of the Kings'], market: ['Great', 'Halls'], throne: ['Throne Hall'], royal: ['Royal', 'Chambers'], library: ['Records'], chamber: ['Chamber', 'of Thrór'], forges: ['Great Forges'], armoury: ['Armoury'], feast: ['Kitchens'], brewery: ['Brewery'], treasury: ['Treasure Hall'], mines: ['Mines'], tombs: ['Tombs'], hidden: ['Hidden', 'Door'], valley: ['Valley', 'Road'], dale: ['Dale'], ravenhill: ['Ravenhill'], smithy: ['Hall of', 'Hammers'], pit: ['Deep', 'Galleries'], spring: ['River', 'Spring'], seam: ['Gold', 'Seam'], geode: ['Gem', 'Caves'], works: ['Timbered', 'Workings'], gems: ['Gem', 'Workshop'], chains: ['Chain', 'Shaft'], climb: ['Statue', 'Stair'], city: ['Lake City'], forest: ['Mushroom', 'Forest'], clock: ['Great', 'Clockwork'], magma: ['Magma', 'Hall'], rift: ['Great', 'Rift'], baths: ['Hot spring', 'Baths'], hotroom: ['Hot', 'Room'], terraces: ['White', 'Terraces'], banquet: ['Banquet', 'Hall'], quarry: ['Quarry'], stoneworks: ['Stoneworks'], mint: ['Royal', 'Mint'], well: ['Well', 'of Homes'], tavern: ['Tavern'], healer: ['Healer'], school: ['School'], icehall: ['Ice', 'Halls'], starhall: ['Star', 'Hall'], summit: ['Summit'], cistern: ['Great', 'Cistern'], aqueduct: ['Aqueduct'], sluice: ['Sluice', 'Room'], glass: ['Glassworks'], glassgal: ['Glass', 'Gallery'], drillyard: ['Drill', 'Yard'], barracks: ['Barracks'], warroom: ['War', 'Room'], bookshaft: ['Book', 'Shaft'], stormforge: ['Storm', 'Forge'], saltmine: ['Salt', 'Mine'], saltcath: ['Salt', 'Cathedral'], garden: ['Garden'], glasshouse: ['Glasshouse'], orchard: ['Orchard', 'and Hives'], farmyard: ['Farmyard'], ponds: ['Ponds'], pasture: ['Pasture'], rootcellar: ['Root', 'Cellar'], cheesecave: ['Cheese', 'Cave'], woods: ['The Hidden', 'Forest'], timber: ['Timber', 'Hall'] };
+const TITLE = r => LABEL[r.id]?.join(' ') ?? r.name, UPDOWN = ['sky', 'peak', 'upper', 'gate', 'forge', 'deep', 'under'], OUTDOORS = ['vale', 'wood'];
+const real = r => r.x0 < 1e5 ? r : byId[r.part] || r;
+/* which stretch of open land can be seen from a room */
+const skyOf = r => r.lvl === 'wood' ? 'wood' : r.lvl === 'vale' || ['gate', 'hall', 'rampart'].includes(r.id) ? 'vale' : null, isOpen = r => r.lvl === 'vale' || r.id === 'gate' || r.id === 'woods' || r.part === 'woods';
+const LANDS = { vale: { x0: -231, x1: 231, z0: 71, z1: 365, c: 3, dy: 3, y: land, wet: ['gate', 'valley', 'dale', 'ravenhill'], roads: [ROAD, ROAD_E, CLIMB], trees: [] },
+  wood: { x0: -110, x1: 128, z0: -402, z1: -197.5, c: 2.5, dy: 3, y: WOODS.land, wet: ['woods'], roads: [...WOODS.PATHS, WOODS.HILL], trees: WOODS.trees } };
+const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c.getContext('2d'); };
+/* stains and grain of old parchment, laid over everything as one repeating tile */
+const PARCH = (() => { const N = 512, c = sheet(N, N); c.fillStyle = '#fff'; c.fillRect(0, 0, N, N);
+  quiet(4711, () => {
+    for (let i = 0; i < 90; i++) { const x = rnd() * N, y = rnd() * N, r = rr(18, 95), a = rr(.03, .10); for (const u of [-N, 0, N]) for (const v of [-N, 0, N]) { if (x + u < -r || x + u > N + r || y + v < -r || y + v > N + r) continue; const g = c.createRadialGradient(x + u, y + v, 0, x + u, y + v, r); g.addColorStop(0, `rgba(96,62,24,${a})`); g.addColorStop(.45, `rgba(96,62,24,${a * .6})`); g.addColorStop(.75, `rgba(96,62,24,${a * .18})`); g.addColorStop(1, 'rgba(96,62,24,0)'); c.fillStyle = g; c.fillRect(0, 0, N, N); } }
+    for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(70,44,18,${rr(.04, .16)})`; c.fillRect(rnd() * N, rnd() * N, rr(1, 4), 1); } });
+  return c.canvas; })();
+function age(c, w, h, ox = 0, oy = 0) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = c.createPattern(PARCH, 'repeat'); ox = ((ox % 512) + 512) % 512; oy = ((oy % 512) + 512) % 512; c.translate(-ox, -oy); c.fillRect(ox, oy, w, h); c.restore(); }
+const track = (c, P) => { c.beginPath(); for (const p of P) c.lineTo(p[0], p[1]); };
+/* water and glowing rock of a room, where its height passes the test */
+/* water that is drawn apart from its room: the three trout ponds and the cistern */
+for (const [id, x0, x1, z0, z1, y] of [['ponds', -19.6, -10.4, -329.6, -324, 13.45], ['ponds', -19.6, -10.4, -322.4, -317.6, 13.25], ['ponds', -19.6, -10.4, -316, -310.4, 13.08], ['cistern', -48, -12, -171.5, -128, -9]]) byId[id].wet.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1);
+/* braziers and lamps glow as well; only fire more than two metres across is kept */
+for (const r of rooms) { const L = r.hot, cell = new Map(), at = i => [Math.round(L[i] / 1.2), Math.round(L[i + 2] / 1.2)]; if (!L.length) continue; for (let i = 0; i < L.length; i += 3) { const [a, b] = at(i), k = a + ',' + b, g = cell.get(k); g ? (g.x0 = min(g.x0, L[i]), g.x1 = max(g.x1, L[i]), g.z0 = min(g.z0, L[i + 2]), g.z1 = max(g.z1, L[i + 2])) : cell.set(k, { a, b, x0: L[i], x1: L[i], z0: L[i + 2], z1: L[i + 2] }); }
+  for (const g of cell.values()) { if (g.big !== undefined) continue; const set = [g]; g.big = false; const o = { ...g }; for (let n = 0; n < set.length; n++) for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { const q = cell.get((set[n].a + u) + ',' + (set[n].b + v)); if (q && q.big === undefined) { q.big = false; set.push(q); o.x0 = min(o.x0, q.x0); o.x1 = max(o.x1, q.x1); o.z0 = min(o.z0, q.z0); o.z1 = max(o.z1, q.z1); } } if (max(o.x1 - o.x0, o.z1 - o.z0) > 2) for (const q of set) q.big = true; }
+  const keep = []; for (let i = 0; i < L.length; i += 9) if (max(abs(L[i] - L[i + 3]), abs(L[i + 2] - L[i + 5]), abs(L[i] - L[i + 6]), abs(L[i + 2] - L[i + 8])) > 1.2 || cell.get(at(i).join()).big) for (let k = 0; k < 9; k++) keep.push(L[i + k]); r.hot = keep; }
+function pools(c, r, px, test) { for (const [L, col] of [[r.wet, WET], [r.hot, HOT]]) { if (!L.length) continue; c.beginPath(); let any = false; for (let i = 0; i < L.length; i += 9) { if (!test((L[i + 1] + L[i + 4] + L[i + 7]) / 3)) continue; any = true; c.moveTo(L[i], L[i + 2]); c.lineTo(L[i + 3], L[i + 5]); c.lineTo(L[i + 6], L[i + 8]); c.closePath(); } if (!any) continue; c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = col; c.lineWidth = px; c.stroke(); c.fill(); } }
+for (const r of rooms) { const p = r.part && byId[r.part]; if (p && r.x0 > 1e5) { p.wet = p.wet.concat(r.wet); p.hot = p.hot.concat(r.hot); r.wet = r.hot = []; } }
+/* open land: height lines, water, ways and trees */
+function drawLand(c, L, px) {
+  c.fillStyle = FLOOR; c.fillRect(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0);
+  if (!L.lines) { L.lines = new Path2D(); const nx = Math.round((L.x1 - L.x0) / L.c), nz = Math.round((L.z1 - L.z0) / L.c), sx = (L.x1 - L.x0) / nx, sz = (L.z1 - L.z0) / nz, H = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H.push(L.y(L.x0 + i * sx, L.z0 + j * sz));
+    const cut = (P, h) => { const o = []; for (let i = 0; i < 3; i++) { const a = P[i], b = P[(i + 1) % 3]; if (a[2] < h !== b[2] < h) { const t = (h - a[2]) / (b[2] - a[2]); o.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); } } if (o.length === 2) { L.lines.moveTo(...o[0]); L.lines.lineTo(...o[1]); } };
+    L.rock = new Path2D(); const w = L === LANDS.wood; if (w) L.rock.rect(L.x0 - 20, L.z0 - 20, L.x1 - L.x0 + 40, 20); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (w && WOODS.edge(L.x0 + (i + .5) * sx, L.z0 + (j + .5) * sz) > 1.5) { L.rock.rect(L.x0 + i * sx - .1, L.z0 + j * sz - .1, sx + .2, sz + .2); continue; } const p = (a, b) => [L.x0 + (i + a) * sx, L.z0 + (j + b) * sz, H[(j + b) * (nx + 1) + i + a]], q = [p(0, 0), p(1, 0), p(1, 1), p(0, 1)]; for (const t of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) for (let h = (floor(min(t[0][2], t[1][2], t[2][2]) / L.dy) + 1) * L.dy + .01; h < max(t[0][2], t[1][2], t[2][2]); h += L.dy) cut(t, h); } }
+  c.strokeStyle = 'rgba(60,36,16,.5)'; c.lineWidth = .8 * px; c.stroke(L.lines); c.fillStyle = ROCK; c.fill(L.rock);
+  if (L === LANDS.vale) { c.fillStyle = ROCK; c.strokeStyle = INK; c.lineWidth = 1.2; for (const [x, w] of [[-240, 194], [46, 194]]) { c.fillRect(x, 60, w, 72); c.strokeRect(x, 60, w, 72); } } // the mountain on both sides of the gate
+  for (const id of L.wet) pools(c, byId[id], px, () => true);
+  c.lineJoin = c.lineCap = 'round'; for (const P of L.roads) { track(c, P); c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = '#e0cc9d'; c.lineWidth = 2.6 - 2 * px; c.stroke(); } c.lineCap = 'butt';
+  c.fillStyle = 'rgba(92,98,50,.55)'; c.strokeStyle = 'rgba(35,21,11,.7)'; c.lineWidth = .7 * px; c.beginPath(); for (const t of L.trees) { const r = 1.5; if (t[0] < L.x0 || t[0] > L.x1 || t[1] < L.z0 || t[1] > L.z1) continue; c.moveTo(t[0] + r, t[1]); c.arc(t[0], t[1], r, 0, 7); } c.fill(); c.stroke();
 }
-const LABEL = { gate: ['Front Gate'], rampart: ['Ramparts'], hall: ['Entrance', 'Hall'], guard: ['Guard', 'room'], kings: ['Gallery', 'of the Kings'], market: ['Great', 'Halls'], throne: ['Throne Hall'], royal: ['Royal', 'Chambers'], library: ['Records'], chamber: ['Chamber', 'of Thrór'], forges: ['Great Forges'], armoury: ['Armoury'], feast: ['Kitchens'], brewery: ['Brewery'], treasury: ['Treasure Hall'], mines: ['Mines'], tombs: ['Tombs'], hidden: ['Hidden', 'Door'], valley: ['Valley', 'Road'], dale: ['Dale'], ravenhill: ['Ravenhill'], smithy: ['Hall of', 'Hammers'], pit: ['Deep', 'Galleries'], spring: ['River', 'Spring'], seam: ['Gold', 'Seam'], geode: ['Gem', 'Caves'], works: ['Timbered', 'Workings'], gems: ['Gem', 'Workshop'], chains: ['Chain', 'Shaft'], climb: ['Statue', 'Stair'], city: ['Lake City'], forest: ['Mushroom', 'Forest'], clock: ['Great', 'Clockwork'], magma: ['Magma', 'Hall'], rift: ['Great', 'Rift'], baths: ['Hot spring', 'Baths'], hotroom: ['Hot', 'Room'], terraces: ['White', 'Terraces'], banquet: ['Banquet', 'Hall'], quarry: ['Quarry'], stoneworks: ['Stoneworks'], mint: ['Royal', 'Mint'], well: ['Well', 'of Homes'], tavern: ['Tavern'], healer: ['Healer'], school: ['School'], icehall: ['Ice', 'Halls'], starhall: ['Star', 'Hall'], summit: ['Summit'], cistern: ['Great', 'Cistern'], aqueduct: ['Aqueduct'], sluice: ['Sluice', 'Room'], glass: ['Glass', 'works'], glassgal: ['Glass', 'Gallery'], drillyard: ['Drill', 'Yard'], barracks: ['Barracks'], warroom: ['War', 'Room'], bookshaft: ['Book', 'Shaft'], stormforge: ['Storm', 'Forge'], saltmine: ['Salt', 'Mine'], saltcath: ['Salt', 'Cathedral'], garden: ['Garden'], glasshouse: ['Glass'], orchard: ['Hives'], farmyard: ['Farmyard'], ponds: ['Ponds'], pasture: ['Pasture'], rootcellar: ['Root', 'Cellar'], cheesecave: ['Cheese', 'Cave'], woods: ['The Hidden', 'Forest'], timber: ['Timber', 'Hall'] };
-$('#plans').innerHTML = [...Object.keys(LV).filter(l => l !== 'under'), 'under'].map(l => { const rs = rooms.filter(r => r.lvl === l), wide = l === 'vale', x0 = l === 'wood' ? -108 : wide ? -94 : l === 'gate' ? -146 : l === 'under' ? -118 : -92, x1 = l === 'wood' ? 126 : wide || l === 'under' ? 154 : l === 'gate' ? 116 : 74, z0 = min(...rs.map(r => r.z0)) - 4, z1 = max(...rs.map(r => r.z1)) + 4;
-  const rect = (r, c) => `<rect class="${c}" x="${r.x0}" y="${r.z0}" width="${r.x1 - r.x0}" height="${r.z1 - r.z0}"/>`;
-  return `<section class="${l}"><h2>${LV[l]}</h2><svg viewBox="${x0} ${z0} ${x1 - x0} ${z1 - z0}">` + rs.filter(r => r.passage && !r.river).map(r => rect(r, 'c')).join('') + (l === 'under' ? '<path fill="none" stroke="#2c6f86" stroke-width="5" d="M' + RIVER.map.map(p => p.join(' ')).join('L') + '"/>' : '') + rs.filter(r => !r.passage).map(r => { const t = LABEL[r.id], W = WOODS, line = (P, k, w) => `<path fill="none" pointer-events="none" stroke="${k}" stroke-width="${w}" stroke-linejoin="round" d="M${P.map(p => p[0] + ' ' + p[1]).join('L')}"/>`, extra = r.id !== 'woods' ? '' : line(W.UP, '#2c6f86', 4) + line(W.DOWN, '#2c6f86', 5) + `<ellipse pointer-events="none" cx="${W.LAKE.x}" cy="${W.LAKE.z}" rx="${W.LAKE.rx}" ry="${W.LAKE.rz}" fill="#2c6f86"/>` + [...W.PATHS, W.HILL].map(P => line(P, '#b59a5c', 1.6)).join(''), cx = (r.x0 + r.x1) / 2, cy = (r.z0 + r.z1) / 2;
-    return `<a href="#" data-id="${r.id}" aria-label="Go to ${r.name}">${rect(r, 'r')}${extra}${t.map((s, i) => `<text x="${cx}" y="${cy + 1.8 + (i - (t.length - 1) / 2) * 6}">${s}</text>`).join('')}</a>`; }).join('') + '</svg></section>'; }).join('');
+const LANDPX = 2.5; for (const k in LANDS) { const L = LANDS[k], c = sheet((L.x1 - L.x0) * LANDPX, (L.z1 - L.z0) * LANDPX); c.scale(LANDPX, LANDPX); c.translate(-L.x0, -L.z0); drawLand(c, L, 1 / LANDPX); L.pic = c.canvas; }
+/* curved floors (spirals, round galleries, arches) are kept as a grid of heights */
+for (const q of fields) { if (q.x1 - q.x0 > 200) { q.open = true; continue; } const w = q.x1 - q.x0, d = q.z1 - q.z0, e = w * d > 5200 ? .5 : .25; q.e = e; q.nx = Math.ceil(w / e); q.nz = Math.ceil(d / e); }
+const heights = q => { if (!q.H) { q.H = new Float32Array(q.nx * q.nz); for (let j = 0; j < q.nz; j++) for (let i = 0; i < q.nx; i++) q.H[j * q.nx + i] = q.y(q.x0 + (i + .5) * q.e, q.z0 + (j + .5) * q.e); } return q.H; };
+const RGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function curved(c, q, lo, hi, col, f) {
+  const H = heights(q), n = q.nx, m = q.nz, s = sheet(n, m), im = s.createImageData(n, m), D = im.data, A = RGB(col), B = RGB(INK), on = (i, j) => i >= 0 && j >= 0 && i < n && j < m && H[j * n + i] > lo && H[j * n + i] <= hi; let any = false;
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { if (!on(i, j)) continue; any = true; let k = A; if (f !== undefined) { const h = H[j * n + i]; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!on(i + u, j + v)) { const g = ground(q.x0 + (i + .5 + u * 2) * q.e, q.z0 + (j + .5 + v * 2) * q.e, h); if (g < h - .7) k = B; } } const o = (j * n + i) * 4; D[o] = k[0]; D[o + 1] = k[1]; D[o + 2] = k[2]; D[o + 3] = 255; }
+  if (any) { s.putImageData(im, 0, 0); c.drawImage(s.canvas, q.x0, q.z0, n * q.e, m * q.e); }
+}
+/* unseen barriers: the edge of the valley and the deep part of the lake */
+const unseen = s => (s.z0 > 130 && max(s.x1 - s.x0, s.z1 - s.z0) > 70) || (s.z0 === 72 && s.z1 === 134 && s.y1 === 40) || (s.y0 === 8 && s.x1 - s.x0 === 2 && s.z1 - s.z0 === 2 && WOODS.lakeD(s.x0 + 1, s.z0 + 1) < -2.6);
+/* walls beside a flight of stairs are shown for some way above and below the visitor */
+for (const s of solids) { const dx = s.x1 - s.x0, dz = s.z1 - s.z0; s.thin = min(dx, dz); s.unseen = unseen(s); s.cliff = s.z1 < -197 && s.y0 === 0 && s.y1 === 90; s.flank = s.thin <= 1.2 && s.y1 - s.y0 > 2.4 && ramps.some(r => { const a0 = min(r.a0, r.a1) - .1, a1 = max(r.a0, r.a1) + .1, X = r.ax === 'x'; return (X ? s.x1 > a0 && s.x0 < a1 && s.z1 > r.b0 - 1.1 && s.z0 < r.b1 + 1.1 : s.z1 > a0 && s.z0 < a1 && s.x1 > r.b0 - 1.1 && s.x0 < r.b1 + 1.1) && s.y0 < max(r.y0, r.y1) && s.y1 > min(r.y0, r.y1); }); }
+/* everything that stands at height f between the given bounds; c is scaled to metres and px is the size of one screen dot */
+function sketch(c, f, x0, x1, z0, z1, px, open) {
+  const L = LANDS[open], over = s => s.x1 > x0 && s.x0 < x1 && s.z1 > z0 && s.z0 < z1, act = rooms.filter(r => r.x0 < 1e5 && over(r) && r.y - 1.3 <= f + STEP && f < r.top), inAct = (x, z, y) => act.some(r => y > r.y - 1.3 && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+  const flr = [], deep = [], bump = [], mass = [], wall = [];
+  for (const s of solids) { if (s.unseen || !over(s)) continue; const x = (s.x0 + s.x1) / 2, z = (s.z0 + s.z1) / 2, h = L && x > L.x0 && x < L.x1 && z > L.z0 && z < L.z1 ? L.y(x, z) : f;
+    if ((s.y1 > h + STEP + .01 && s.y0 < h + TALL) || (s.flank && s.y1 > h - 1.5 && s.y0 < h + 4)) (s.thin > 3.2 || s.cliff ? mass : s.y1 < h + 1.45 ? bump : wall).push(s); else if (s.y1 <= h + STEP + .01 && s.y1 > h - 1.2) flr.push(s); else if (h === f && s.y1 <= h - 1.2 && inAct(x, z, s.y1)) deep.push(s); }
+  const lay = (A, col, g = 0) => { c.fillStyle = col; for (const s of A) c.fillRect(s.x0 - g, s.z0 - g, s.x1 - s.x0 + g * 2, s.z1 - s.z0 + g * 2); }, line = max(.22, 1.1 * px), cur = fields.filter(q => !q.open && over(q));
+  if (L) c.drawImage(L.pic, L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0);
+  lay(deep, BELOW); c.save(); c.beginPath(); for (const r of act) c.rect(r.x0, r.z0, r.x1 - r.x0, r.z1 - r.z0); c.clip(); for (const q of cur) if (inAct((q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2, f)) curved(c, q, max(-1e8, f - 40), f - 1.2, BELOW); c.restore();
+  const wets = act.filter(r => !L || !L.wet.includes(r.id)); for (const r of wets) pools(c, r, px, y => y <= f - .35);
+  lay(flr, INK, line); lay(flr, FLOOR, .02); for (const q of cur) curved(c, q, f - 1.2, f + STEP + .3, FLOOR, f);
+  for (const r of wets) pools(c, r, px, y => y > f - .35 && y < f + 1);
+  lay(bump, INK, line * .6); lay(bump, LOW); lay(mass, INK, line); lay(mass, MASS, .02); if (open === 'wood') for (const r of wets) if (r.lvl === 'wood') pools(c, r, px, () => true);
+  for (const r of ramps) flight(c, r, px, f - 3, f + 3.5, over); lay(wall, INK, max(0, .5 * px));
+  c.strokeStyle = INK; c.lineWidth = max(.3, px); c.setLineDash([.9, .7]); for (const t of [RAIL, SLED]) { c.beginPath(); let on = false; for (let i = 0; i <= t.N; i += 2) { const k = i % t.N, x = t.X[k], z = t.Z[k]; if (abs(t.Y[k] - f) < 3 && x > x0 && x < x1 && z > z0 && z < z1) { on ? c.lineTo(x, z) : c.moveTo(x, z); on = true; } else on = false; } c.stroke(); } c.setLineDash([]);
+}
+/* a flight of stairs with its treads, between two heights */
+function flight(c, r, px, lo, hi, over) {
+  const X = r.ax === 'x', k = y => clamp((y - r.y0) / ((r.y1 - r.y0) || 1), 0, 1); if (max(r.y0, r.y1) < lo || min(r.y0, r.y1) > hi) return; const u = r.y0 === r.y1 ? [0, 1] : [k(lo), k(hi)].sort((a, b) => a - b), p = lerp(r.a0, r.a1, u[0]), q = lerp(r.a0, r.a1, u[1]), a = min(p, q), b = max(p, q); if (b - a < .05 || (over && !over(X ? { x0: a, x1: b, z0: r.b0, z1: r.b1 } : { x0: r.b0, x1: r.b1, z0: a, z1: b }))) return;
+  const w = r.b1 - r.b0, line = max(.2, px); X ? (c.fillStyle = INK, c.fillRect(a, r.b0 - line, b - a, w + 2 * line), c.fillStyle = FLOOR, c.fillRect(a, r.b0, b - a, w)) : (c.fillStyle = INK, c.fillRect(r.b0 - line, a, w + 2 * line, b - a), c.fillStyle = FLOOR, c.fillRect(r.b0, a, w, b - a));
+  if (abs(r.y1 - r.y0) < .4) return; c.fillStyle = INK; const n = max(2, Math.round((b - a) / max(.9, 3.6 * px))); for (let i = 0; i < n; i++) { const v = a + (i + .5) * (b - a) / n; X ? c.fillRect(v, r.b0, line * .6, w) : c.fillRect(r.b0, v, w, line * .6); }
+}
+/* the ways out of a room: where each one is and the first named places behind it */
+function waysOf(r) {
+  if (r.ways) return r.ways; const out = []; if (isOpen(r) && r.id !== 'gate') { for (const q of rooms) if (q !== r && (q.lvl === r.lvl || (r.lvl === 'vale' && q.id === 'gate')) && !q.passage && q.id !== 'woods' && q.id !== 'valley') out.push({ x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2, y: q.y, name: TITLE(q), lvl: q.lvl, far: true }); return r.ways = out; }
+  for (const id of r.links) { const q = byId[id]; if (q.x0 > 1e5) continue; let edge = [q], names = []; const seen = new Set([r.id, q.id]);
+    while (edge.length && !(names = edge.filter(a => !a.passage)).length) edge = edge.flatMap(a => [...a.links]).map(i => byId[i]).filter(a => a.x0 < 1e5 && !seen.has(a.id) && seen.add(a.id));
+    if (!names.length) continue; const mid = (a0, a1, b0, b1) => { const lo = max(a0, b0) - 1.5, hi = min(a1, b1) + 1.5; return (lo + hi) / 2; }, x = mid(r.x0, r.x1, q.x0, q.x1), z = mid(r.z0, r.z1, q.z0, q.z1), dx = (q.x0 + q.x1) / 2 - x, dz = (q.z0 + q.z1) / 2 - z, d = max(.01, hypot(dx, dz)), k = min(5, d) / d;
+    out.push({ x: x + dx * k, z: z + dz * k, y: Number.isFinite(names[0].tp?.[3]) ? names[0].tp[3] : names[0].y, name: names.slice(0, 2).map(TITLE).join(' · '), lvl: q.lvl === r.lvl ? r.lvl : names[0].lvl, at: [x, z] }); }
+  return r.ways = out;
+}
+
+/* ---- the round map: turns with the visitor, so that ahead is always up ---- */
+const MW = 300, MH = 276, MX = 162, MY = 138, RIM = 120, IN = 101, miniEl = $('#mini canvas'), mini = miniEl.getContext('2d'), miniName = $('#mini b'), miniLv = $('#mini span'); miniEl.width = MW * 2; miniEl.height = MH * 2;
+const FONT = '"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif', glyphs = new Map(); let tile = null, zoom = 0;
+const spell = s => { let g = glyphs.get(s); if (!g) { mini.font = '12.5px ' + FONT; g = { w: 0, l: [...s].map(ch => { const w = mini.measureText(ch).width + .25; return [ch, w]; }) }; for (const l of g.l) g.w += l[1]; glyphs.set(s, g); } return g; };
+function onRim(g, a, R) { const c = mini, low = cos(a) < -.15, s = low ? -1 : 1, q = R + (low ? 4.4 : -4.4); let t = a - s * g.w / 2 / R; for (const [ch, w] of g.l) { const m = t + s * w / 2 / R; c.save(); c.rotate(m); c.translate(0, -q); if (low) c.rotate(PI); c.fillText(ch, 0, 0); c.restore(); t += s * w / R; } }
+const zoomFor = r => r.lvl === 'vale' || r.id === 'gate' || r.id === 'woods' ? 1.15 : r.part === 'woods' ? 1.9 : r.passage ? 3.3 : clamp(IN / (max(r.x1 - r.x0, r.z1 - r.z0) * .62), 1.9, 3.6);
+function retile(r, k) {
+  const half = min(104 / k + 14, 105), p = k * 2, n = Math.ceil(half * 2 * p), c = tile?.c.canvas.width === n ? tile.c : sheet(n, n), open = skyOf(r), x = me.x, z = me.z, f = me.y;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = ROCK; c.fillRect(0, 0, n, n); c.setTransform(p, 0, 0, p, (half - x) * p, (half - z) * p); sketch(c, f, x - half, x + half, z - half, z + half, 1.6 / p, open); age(c, n, n, (x - half) * p, (z - half) * p);
+  tile = { c, k, half, x, z, f, open, t: performance.now() };
+}
+const turnBy = (dx, dz) => { const a = Math.atan2(dx, -dz) + me.yaw; return Math.atan2(sin(a), cos(a)); };
+function drawMini(dt) {
+  if (!me.room) return; const r = real(me.room), c = mini, want = zoomFor(r); if (!zoom || abs(zoom - want) < .004) zoom = want; else zoom = lerp(zoom, want, 1 - exp(-dt * 3.2));
+  const k = min(zoom, want), off = tile ? max(abs(me.x - tile.x), abs(me.z - tile.z)) + 103 / zoom : 1e9, wide = isOpen(r) ? 2 : .4;
+  if (!tile || off > tile.half || tile.open !== skyOf(r) || ((abs(me.y - tile.f) > wide || (zoom === want && abs(tile.k - want) > .02)) && performance.now() - tile.t > 110)) retile(r, k);
+  c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, MW, MH); c.save(); c.translate(MX, MY);
+  c.save(); c.beginPath(); c.arc(0, 0, IN + 1, 0, 7); c.clip(); c.rotate(me.yaw); c.scale(zoom, zoom); c.translate(-me.x, -me.z); c.drawImage(tile.c.canvas, tile.x - tile.half, tile.z - tile.half, tile.half * 2, tile.half * 2);
+  for (const q of carriers) { const p = q.p, d = abs(p[1] - me.y); if (d > 6 || hypot(p[0] - me.x, p[2] - me.z) > 106 / zoom) continue; c.save(); c.translate(p[0], p[2]); c.rotate(-(p[3] || 0)); c.globalAlpha = d < 1.5 ? 1 : .55; c.beginPath(); q.r ? c.arc(0, 0, q.r, 0, 7) : c.rect(-q.hx, -q.hz, q.hx * 2, q.hz * 2); c.fillStyle = '#e6cf98'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.2 / zoom; c.stroke(); c.restore(); }
+  c.restore();
+  /* the rim, north and the ways out */
+  const g = drawMini.shade ??= (() => { const g = c.createRadialGradient(0, 0, 60, 0, 0, IN); g.addColorStop(0, 'rgba(40,22,8,0)'); g.addColorStop(1, 'rgba(40,22,8,.34)'); return g; })(); c.fillStyle = g; c.beginPath(); c.arc(0, 0, IN, 0, 7); c.fill();
+  c.lineWidth = RIM - IN; c.strokeStyle = '#d6c08e'; c.beginPath(); c.arc(0, 0, (RIM + IN) / 2, 0, 7); c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5; for (const q of [IN, RIM]) { c.beginPath(); c.arc(0, 0, q, 0, 7); c.stroke(); }
+  c.fillStyle = INK; c.font = '12.5px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const R = (RIM + IN) / 2, used = [], said = new Set(), free = (a, h) => used.every(u => abs(Math.atan2(sin(a - u[0]), cos(a - u[0]))) > h + u[1]), north = turnBy(0, -1);
+  c.save(); c.translate(sin(north) * (RIM + 7), -cos(north) * (RIM + 7)); c.fillStyle = '#d6c08e'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 8.5, 0, 7); c.fill(); c.stroke(); c.fillStyle = RED; c.font = 'bold 13px ' + FONT; c.fillText('N', 0, 4.3); c.restore(); c.fillStyle = INK;
+  const list = waysOf(isOpen(me.room) ? me.room : r).map(w => { const dx = w.x - me.x, dz = w.z - me.z, up = w.y - me.y; return { a: turnBy(dx, dz), d: hypot(dx, dz), s: w.name + (w.far || abs(up) < 2.6 ? '' : up > 0 ? ' ↑' : ' ↓') }; }).sort((p, q) => abs(p.a) + p.d * .004 - abs(q.a) - q.d * .004);
+  for (const w of list) { c.save(); c.rotate(w.a); c.fillStyle = RED; c.beginPath(); c.moveTo(0, -IN - 1); c.lineTo(5, -IN + 8); c.lineTo(-5, -IN + 8); c.fill(); c.restore(); if (said.has(w.s)) continue; const t = spell(w.s), h = t.w / 2 / R + .03; if (!free(w.a, h)) continue; said.add(w.s); used.push([w.a, h]); onRim(t, w.a, R); }
+  c.fillStyle = RED; c.strokeStyle = '#f0dfb4'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -9); c.lineTo(6.5, 7); c.lineTo(0, 3.4); c.lineTo(-6.5, 7); c.closePath(); c.stroke(); c.fill(); c.restore();
+  /* the seven levels, highest first; open land counts as the level of the door that leads to it */
+  const out = OUTDOORS.includes(r.lvl), lv = UPDOWN.indexOf(r.lvl === 'vale' ? 'gate' : r.lvl === 'wood' ? 'upper' : r.lvl), y = i => 42 + i * 32; c.strokeStyle = 'rgba(0,0,0,.65)'; c.lineWidth = 5; for (const col of ['rgba(0,0,0,.6)', '#d6c08e']) { c.strokeStyle = col; c.lineWidth = col[0] === '#' ? 1.5 : 4.5; c.beginPath(); c.moveTo(18, y(0)); c.lineTo(18, y(6)); for (let i = 0; i < 7; i++) { c.moveTo(11, y(i)); c.lineTo(25, y(i)); } c.stroke(); }
+  c.fillStyle = out ? '#1d140b' : '#f0c25e'; c.strokeStyle = out ? '#f0c25e' : '#1d140b'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, y(lv) - 9); c.lineTo(27, y(lv)); c.lineTo(18, y(lv) + 9); c.lineTo(9, y(lv)); c.closePath(); c.fill(); c.stroke();
+  const nm = me.room.name || r.name || 'Passage', l2 = LV[r.lvl]; if (miniName.textContent !== nm) miniName.textContent = nm; if (miniLv.textContent !== l2) miniLv.textContent = l2;
+}
+
+/* ---- floor plans: one level at a time ---- */
+const stage = $('#stage'), planEl = $('#stage canvas'), pins = $('#pins'), ladder = $('#ladder'); let level = 'gate', plan = null;
+/* rooms that lie straight under another room of the same level are drawn beside it: metres east and south */
+const ASIDE = { barracks: [28, 3, 'under the', 'War Room'] };
+ladder.innerHTML = UPDOWN.map(l => `<button data-lvl="${l}">${LV[l]}</button>`).join('') + '<i>Outdoors</i>' + OUTDOORS.map(l => `<button data-lvl="${l}">${LV[l]}</button>`).join('');
+const floorOf = r => r.floor ??= r.tp ? ground(r.tp[0], r.tp[1], (Number.isFinite(r.tp[3]) ? r.tp[3] : (r.id === 'throne' ? 12 : r.y)) + .4) : r.y;
+function drawPlan() {
+  const l = level, W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return; const dpr = min(2, max(1, devicePixelRatio)), key = [l, W, H, dpr].join();
+  if (plan?.key !== key) {
+    const rs = rooms.filter(r => r.lvl === l && r.x0 < 1e5), area = r => (r.x1 - r.x0) * (r.z1 - r.z0), named = rs.filter(r => !r.passage).sort((a, b) => area(b) - area(a)), open = OUTDOORS.includes(l) ? l : null, m = l === 'vale' ? 2 : 5, sh = r => ASIDE[r.id] || [0, 0];
+    const x0 = min(...rs.map(r => r.x0 + sh(r)[0])) - m, x1 = max(...rs.map(r => r.x1 + sh(r)[0])) + m, z0 = min(...rs.map(r => r.z0 + sh(r)[1]), l === 'vale' ? 71 : 1e9) - m, z1 = max(...rs.map(r => r.z1 + sh(r)[1])) + m, s = min(W / (x1 - x0), H / (z1 - z0), 9), left = (x0 + x1) / 2 - W / s / 2, ox = -(l === 'vale' ? clamp(left, -231, max(-231, 231 - W / s)) : left) * s, oz = (H - (z1 - z0) * s) / 2 - z0 * s, p = s * dpr, px = 1.2 / p;
+    planEl.width = W * dpr; planEl.height = H * dpr; const c = planEl.getContext('2d'), world = (dx = 0, dz = 0) => c.setTransform(p, 0, 0, p, (ox + dx * s) * dpr, (oz + dz * s) * dpr);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = ROCK; c.fillRect(0, 0, planEl.width, planEl.height); world();
+    const part = (r, fn) => { const [dx, dz] = sh(r), e = r.passage ? 1 : 1.02; c.save(); world(dx, dz); c.beginPath(); c.rect(r.x0 - e, r.z0 - e, r.x1 - r.x0 + 2 * e, r.z1 - r.z0 + 2 * e); c.clip(); fn(); c.restore(); };
+    if (open) { const L = LANDS[open]; c.save(); c.beginPath(); c.rect(L.x0, L.z0, L.x1 - L.x0, L.z1 - L.z0); c.clip(); const pic = L.pic; L.pic = sheet((L.x1 - L.x0) * min(p, 6), (L.z1 - L.z0) * min(p, 6)).canvas; { const q = L.pic.getContext('2d'), v = min(p, 6); q.scale(v, v); q.translate(-L.x0, -L.z0); drawLand(q, L, 1 / v); } sketch(c, l === 'vale' ? 0 : 12, x0, x1, z0, z1, px, open); L.pic = pic; c.restore(); }
+    for (const r of rs.filter(r => r.passage)) part(r, () => { const fl = ramps.filter(q => { const X = q.ax === 'x', a = (q.a0 + q.a1) / 2, b = (q.b0 + q.b1) / 2, x = X ? a : b, z = X ? b : a; return q.y0 !== q.y1 && min(q.y0, q.y1) > r.y - 1 && max(q.y0, q.y1) < r.top && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1; });
+      if (r.river) return; if (!fl.length && r.top - r.y < 21 && !['k1', 'k2', 'k3', 'k4', 'flue', 'starlift'].includes(r.id)) return sketch(c, r.y, r.x0 - 1, r.x1 + 1, r.z0 - 1, r.z1 + 1, px);
+      const X = r.x1 - r.x0 > r.z1 - r.z0; c.fillStyle = INK; c.fillRect(r.x0 - (X ? 0 : 1), r.z0 - (X ? 1 : 0), r.x1 - r.x0 + (X ? 0 : 2), r.z1 - r.z0 + (X ? 2 : 0)); c.fillStyle = FLOOR; c.fillRect(r.x0 - (X ? 1 : 0), r.z0 - (X ? 0 : 1), r.x1 - r.x0 + (X ? 2 : 0), r.z1 - r.z0 + (X ? 0 : 2)); for (const q of fl) flight(c, q, px, -1e9, 1e9);
+      c.strokeStyle = INK; c.lineWidth = max(.4, px); c.setLineDash([1, .8]); for (const t of [RAIL, SLED]) { c.beginPath(); let on = false; for (let i = 0; i <= t.N; i++) { const k = i % t.N; if (t.room[k] === r.id) { on ? c.lineTo(t.X[k], t.Z[k]) : c.moveTo(t.X[k], t.Z[k]); on = true; } else on = false; } c.stroke(); } c.setLineDash([]); });
+    if (l === 'under') { track(c, RIVER.map); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.strokeStyle = WET; c.lineWidth = 7 - 2 * px; c.stroke(); }
+    if (!open) for (const r of named) part(r, () => { c.fillStyle = ROCK; if (l !== 'sky') c.fillRect(r.x0 - 1, r.z0 - 1, r.x1 - r.x0 + 2, r.z1 - r.z0 + 2); sketch(c, floorOf(r), r.x0 - 1, r.x1 + 1, r.z0 - 1, r.z1 + 1, px, skyOf(r) && r.id === 'gate' ? 'vale' : null); });
+    else for (const r of named) if (r.z1 < 71 && r.z0 > -197) part(r, () => sketch(c, floorOf(r), r.x0 - 1, r.x1 + 1, r.z0 - 1, r.z1 + 1, px));
+    age(c, planEl.width, planEl.height);
+    /* names: inside the room where they fit, otherwise in the nearest clear place */
+    const box = r => { const [dx, dz] = sh(r); return { x0: (r.x0 + dx) * s + ox, x1: (r.x1 + dx) * s + ox, z0: (r.z0 + dz) * s + oz, z1: (r.z1 + dz) * s + oz }; }, hit = (a, b) => max(0, min(a.x1, b.x1) - max(a.x0, b.x0)) * max(0, min(a.z1, b.z1) - max(a.z0, b.z0)), set = [], pen = sheet(1, 1); pen.font = '15px ' + FONT;
+    const spots = named.map(r => { const t = [...LABEL[r.id]], b = box(r); if (ASIDE[r.id]) t.push(...ASIDE[r.id].slice(2)); let v = [t.join(' ')], w = pen.measureText(v[0]).width; if (w > b.x1 - b.x0 - 8) { v = t; w = max(...t.map(q => pen.measureText(q).width)); } return { r, b, v, w: w + 10, h: v.length * 17 + 4 }; });
+    for (const q of [...spots].sort((a, b) => (a.b.x1 - a.b.x0 > a.w ? 0 : 1) - (b.b.x1 - b.b.x0 > b.w ? 0 : 1) || (a.b.x1 - a.b.x0) * (a.b.z1 - a.b.z0) - (b.b.x1 - b.b.x0) * (b.b.z1 - b.b.z0))) { const road = q.r.id === 'valley', cx = road ? ox + 12 * s : (q.b.x0 + q.b.x1) / 2, cz = road ? oz + 150 * s : (q.b.z0 + q.b.z1) / 2; let best = null, bs = 1e12; const rx = (q.b.x1 - q.b.x0) / 2 + q.w / 2 + 6, rz = (q.b.z1 - q.b.z0) / 2 + q.h / 2 + 4;
+      for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) { const x = cx + rx * i / 8, z = cz + rz * j / 8, a = { x0: x - q.w / 2, x1: x + q.w / 2, z0: z - q.h / 2, z1: z + q.h / 2 }; if (a.x0 < 4 || a.x1 > W - 4 || a.z0 < 4 || a.z1 > H - 4) continue; let v = hypot(x - cx, z - cz) * 3; for (const o of set) v += hit(a, o) * 60; for (const o of spots) if (o !== q && area(o.r) < area(q.r) * 4) v += hit(a, o.b) * .5; v += (q.w * q.h - hit(a, q.b)) * .12; if (v < bs) { bs = v; best = a; } }
+      q.a = best || { x0: cx - q.w / 2, x1: cx + q.w / 2, z0: cz - q.h / 2, z1: cz + q.h / 2 }; set.push(q.a); }
+    /* stairs, lifts and corridors that go on to another level say where, and open that level */
+    pen.font = '14px ' + FONT; const goes = []; for (const r of rs) if (!r.river) for (const w of waysOf(r)) { if (w.lvl === l || !w.at || goes.some(g => g.w.name === w.name && (r.links.has(g.r.id) || hypot(g.w.x - w.x, g.w.z - w.z) < 12)) || (r.id === 'summit' && hypot(w.at[0], w.at[1] + 300) > 31)) continue; const a = UPDOWN.indexOf(w.lvl), t = (a < 0 || open ? '' : a < UPDOWN.indexOf(l) ? '↑ ' : '↓ ') + w.name, [dx, dz] = sh(r), cx = (w.at[0] + dx) * s + ox, cz = (w.at[1] + dz) * s + oz, gw = pen.measureText(t).width + 10, gh = 20; let best = null, bs = 1e12;
+      for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = cx + (gw / 2 + 14) * i / 5, z = cz + 34 * j / 5, a = { x0: x - gw / 2, x1: x + gw / 2, z0: z - gh / 2, z1: z + gh / 2 }; if (a.x0 < 4 || a.x1 > W - 4 || a.z0 < 4 || a.z1 > H - 4) continue; let v = hypot(x - cx, z - cz) * 4; for (const o of set) v += hit(a, o) * 60; for (const g of goes) { const m = g.w.name === w.name ? 24 : 5; v += hit({ x0: a.x0 - m, x1: a.x1 + m, z0: a.z0 - m, z1: a.z1 + m }, g.a) * (g.w.name === w.name ? .6 : 2); } for (const o of spots) v += hit(a, o.b) * .4; if (v < bs) { bs = v; best = a; } }
+      if (best) { set.push(best); goes.push({ r, w, t, a: best }); } }
+    pins.innerHTML = spots.map(({ r, b, v, a }) => `<a href="#" data-id="${r.id}" aria-label="Go to ${r.name}" style="left:${b.x0}px;top:${b.z0}px;width:${b.x1 - b.x0}px;height:${b.z1 - b.z0}px"><span style="left:${(a.x0 + a.x1) / 2 - b.x0}px;top:${(a.z0 + a.z1) / 2 - b.z0}px">${v.join('<br>')}</span></a>`).join('') + goes.map(g => `<button data-lvl="${g.w.lvl}" aria-label="${g.w.name}: show ${LV[g.w.lvl]}" style="left:${(g.a.x0 + g.a.x1) / 2}px;top:${(g.a.z0 + g.a.z1) / 2}px">${g.t}</button>`).join('') + '<svg id="you" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 7 8 0 4-7 8Z"/></svg>';
+    plan = { key, at: (x, z, r) => { const [dx, dz] = sh(r); return [(x + dx) * s + ox, (z + dz) * s + oz]; } };
+  }
+  const r = me.room && real(me.room), you = $('#you'); for (const a of pins.querySelectorAll('a')) { const h = a.dataset.id === (me.room?.lvl ? me.room.id : r?.id); a.classList.toggle('here', h); h ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }
+  you.style.display = r?.lvl === l ? '' : 'none'; if (r?.lvl === l) { const [x, z] = plan.at(me.x, me.z, r); you.style.left = x + 'px'; you.style.top = z + 'px'; you.style.transform = `translate(-50%,-50%) rotate(${-me.yaw}rad)`; }
+  for (const b of ladder.querySelectorAll('button')) { b.setAttribute('aria-pressed', b.dataset.lvl === l); b.classList.toggle('here', b.dataset.lvl === r?.lvl); if (b.dataset.lvl === l) ladder.scrollLeft = b.offsetLeft - (ladder.clientWidth - b.offsetWidth) / 2; }
+}
+for (const el of [ladder, pins]) el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { level = b.dataset.lvl; drawPlan(); if (el === pins) ladder.querySelector('[aria-pressed=true]').focus(); } });
+addEventListener('resize', () => { if ($('#map').classList.contains('on')) drawPlan(); });
 const mapEl = $('#map'), startEl = $('#start'), keys = new Set(); let walking = false, started = false;
 const lock = () => { try { const p = canvas.requestPointerLock(); p?.catch?.(() => {}); } catch {} };
 function walk() { startEl.classList.remove('on'); mapEl.classList.remove('on'); walking = true; started = true; lock(); }
-function openMap() { document.exitPointerLock?.(); keys.clear(); walking = false; document.querySelectorAll('#plans a').forEach(a => a.classList.toggle('here', a.dataset.id === me.room?.id)); mapEl.classList.add('on'); $('#closemap').focus(); }
-$('#plans').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); lastNamed = null; $('#fade').style.opacity = 1; walk(); setTimeout(() => { place(a.dataset.id); $('#fade').style.opacity = 0; }, 260); });
+function openMap() { document.exitPointerLock?.(); keys.clear(); walking = false; level = me.room && real(me.room).lvl || level; mapEl.classList.add('on'); drawPlan(); $('#closemap').focus(); }
+pins.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); lastNamed = null; $('#fade').style.opacity = 1; walk(); setTimeout(() => { place(a.dataset.id); $('#fade').style.opacity = 0; }, 260); });
 $('#closemap').onclick = walk; $('#go').onclick = walk;
 addEventListener('keydown', e => { if (e.code === 'KeyM' && started && !e.repeat) { mapEl.classList.contains('on') ? walk() : openMap(); return; } if (e.code === 'Escape' && mapEl.classList.contains('on')) { walk(); return; } if (walking) { keys.add(e.code); if (/Arrow|Space/.test(e.code)) e.preventDefault(); } });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -4858,7 +5018,7 @@ function frame(now) {
   if (walking) move(dt); enter(); greet(dt); if (!me.held) me.eye = lerp(me.eye, me.y, 1 - exp(-dt * 13));
   for (const q of railcars) { const m = q.m.mesh; if (!(m.visible = seenNow.has(q.room))) continue; m.material = byId[q.room].mesh.material; m.position.set(q.p[0], q.p[1], q.p[2]); m.rotation.set(q.p[4], q.p[3], q.p[5], 'YXZ'); }
   camera.position.set(me.x, me.eye + EYE - .42 * (me.sit || 0) + sin(me.bob * 2.6) * .035, me.z); camera.rotation.set(me.pitch, me.yaw, me.held ? me.held.p[5] * .6 * cos(me.yaw - me.held.p[3]) : 0); sky.position.copy(camera.position);
-  expo = lerp(expo, me.room?.exp ?? 1, 1 - exp(-dt * 1.6)); renderer.toneMappingExposure = expo; composer.render(dt); if (frames % 3 === 0) drawMini();
+  expo = lerp(expo, me.room?.exp ?? 1, 1 - exp(-dt * 1.6)); renderer.toneMappingExposure = expo; composer.render(dt); if (frames % 2 === 0) drawMini(dt * 2);
   if (++frames % 90 === 0 && walking && document.hasFocus()) { if (slow > 27 && ratio > .6) { ratio = max(.6, ratio - .15); resize(); } }
   requestAnimationFrame(frame);
 }
